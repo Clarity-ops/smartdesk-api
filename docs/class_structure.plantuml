@@ -5,17 +5,21 @@ class Ticket {
   +id: int
   +title: string
   +description: string
+  +category: string
   +status: string
   +priority: int
   +embedding: float[]
   +created_at: datetime
+  +sla_hours: int
 }
 
 interface ITicketRepository {
   +create(ticket: Ticket): Ticket
   +get_all_open(): List<Ticket>
   +update_status(id: int, status: string): Ticket
-  +get_closed_embeddings(): List<Tuple>
+  +get_closed_by_category(category: string): List<Ticket>
+  +delete(ticket_id: int): bool
+  +update(ticket: Ticket): Ticket
 }
 
 class TicketRepository {
@@ -25,14 +29,18 @@ class TicketRepository {
 }
 
 interface UrgencyStrategy {
-  +calculate(priority: int, elapsed_hours: float, sla_limit: int): float
+  +calculate(priority: int, created_at: datetime, sla_hours: int): float
 }
 
 class StandardUrgencyStrategy {
   +calculate(...)
 }
 
-class PremiumUrgencyStrategy {
+class SecurityUrgencyStrategy {
+  +calculate(...)
+}
+
+class HardwareUrgencyStrategy {
   +calculate(...)
 }
 
@@ -41,16 +49,19 @@ class TicketService {
   -nlp_service: NLPService
   +create_ticket(...)
   +get_smart_queue(): List<Ticket>
+  +find_similar_resolved(ticket_id: int, threshold: float = 0.4): List<Dict>
+  +update_ticket(...)
 }
 
 class NLPService {
   +generate_embedding(text: string): float[]
-  +calculate_cosine_similarity(vec1, vec2): float
+  +cosine_similarity(vec_a: float[], vec_b: float[]): float
 }
 
 ITicketRepository <|.. TicketRepository
 UrgencyStrategy <|.. StandardUrgencyStrategy
-UrgencyStrategy <|.. PremiumUrgencyStrategy
+UrgencyStrategy <|.. SecurityUrgencyStrategy
+UrgencyStrategy <|.. HardwareUrgencyStrategy
 
 TicketService o-- ITicketRepository
 TicketService o-- NLPService

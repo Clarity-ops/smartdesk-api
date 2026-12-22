@@ -4,6 +4,7 @@ skinparam packageStyle rectangle
 
 actor "Співробітник" as Employee
 actor "Інженер техпідтримки" as Engineer
+actor "Адміністратор" as Admin
 
 rectangle "SmartDesk System" {
   usecase "Створити тікет" as UC1
@@ -12,19 +13,23 @@ rectangle "SmartDesk System" {
   
   usecase "Переглянути смарт-чергу (Urgency)" as UC4
   usecase "Змінити статус тікета" as UC5
-  usecase "Додати резолюцію" as UC6
+  usecase "Редагувати тікет" as UC6
+  usecase "Видалити тікет" as UC7
   
-  usecase "Розрахувати динамічний пріоритет" as UC7
   usecase "Згенерувати вектор (Embeddings)" as UC8
 }
 
 Employee --> UC1
 Employee --> UC2
-UC1 ..> UC3 : <<include>>
+Employee --> UC3
+Employee --> UC6
 UC1 ..> UC8 : <<include>>
 
 Engineer --> UC4
 Engineer --> UC5
-Engineer --> UC6
-UC4 ..> UC7 : <<include>>
+UC4 ..> UC8 : <<include>>
+
+Admin --> UC7
+
+note "Співробітник, Інженер техпідтримки та Адміністратор є логічними доменними ролями. Автентифікація та RBAC не реалізовані." as RolesNote
 @enduml

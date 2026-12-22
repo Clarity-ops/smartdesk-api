@@ -3,15 +3,17 @@ start
 :Інженер запитує список відкритих тікетів;
 :Витягування тікетів з БД;
 while (Є необроблені тікети?) is (Так)
-  if (Це VIP-користувач?) then (Так)
-    :Використати PremiumUrgencyStrategy;
-    :Штраф за час = (Час / SLA) ^ 3;
-  else (Ні)
+  if (Категорія?) then (Security)
+    :SecurityUrgencyStrategy;
+    :0.5·P + 0.5·(elapsed / SLA)^3;
+  elseif (Hardware) then
+    :HardwareUrgencyStrategy;
+    :0.7·P + 0.3·1.2·(elapsed / SLA);
+  else (General / Software / fallback)
     :Використати StandardUrgencyStrategy;
-    :Штраф за час = (Час / SLA) ^ 2;
+    :0.6·P + 0.4·(elapsed / SLA)^2;
   endif
-  :Обчислити базову вагу (Role + Priority);
-  :Urgency = Базова вага + Штраф за час;
+  :Розрахувати Urgency за формулою категорії;
   :Зберегти Urgency в пам'яті;
 endwhile (Ні)
 :Відсортувати масив тікетів за спаданням Urgency;

@@ -17,26 +17,28 @@ activate NLP
 NLP --> Service: embedding_vector (float[])
 deactivate NLP
 
-Service -> Repo: create(ticket_data, embedding_vector)
+Service -> Repo: create(ticket)
 activate Repo
 Repo -> DB: INSERT INTO tickets
 DB --> Repo: success
 Repo --> Service: saved_ticket
 deactivate Repo
 
-Service -> Repo: get_closed_embeddings(category)
-activate Repo
-Repo --> Service: past_tickets_data
-deactivate Repo
-
-Service -> NLP: calculate_cosine_similarity()
-activate NLP
-NLP --> Service: top_3_similar_tickets
-deactivate NLP
-
-Service --> API: ticket_created_response + suggestions
+Service --> API: 201 Created (TicketResponseDTO)
 deactivate Service
 
 API --> Employee: 201 Created (JSON)
 deactivate API
+
+== GET /tickets/{id}/similar?threshold=0.4 ==
+Employee -> API: Запит аналогів (ticket_id, 0.4)
+API -> Service: find_similar_resolved(id, 0.4)
+Service -> Repo: get_all_open()
+Repo --> Service: open tickets
+Service -> Repo: get_closed_by_category(category)
+Repo --> Service: closed tickets
+Service -> NLP: cosine_similarity(target_embedding, past_embedding)
+NLP --> Service: similarity scores
+Service --> API: top 3 SimilarTicketDTO
+API --> Employee: 200 OK (top 3)
 @enduml
