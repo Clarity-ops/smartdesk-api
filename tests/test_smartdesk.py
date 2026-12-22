@@ -93,8 +93,9 @@ def test_cosine_similarity_handles_empty_or_mismatched_vectors():
 
 class FakeTicketRepository(ITicketRepository):
     """Тестовий дублер (Mock) репозиторію без реального підключення до SQLite."""
-    def __init__(self, tickets):
+    def __init__(self, tickets, closed=None):
         self.tickets = tickets
+        self.closed = closed or []
 
     def create(self, ticket: Ticket) -> Ticket:
         return ticket
@@ -103,7 +104,7 @@ class FakeTicketRepository(ITicketRepository):
         return self.tickets
 
     def get_closed_by_category(self, category: str):
-        return []
+        return self.closed
 
     def update_status(self, ticket_id: int, status: str):
         return None
@@ -137,6 +138,25 @@ def test_ticket_service_smart_queue_sorting():
     # Критичний тікет із високим штрафом за час має стояти першим
     assert queue[0]["id"] == 2
     assert queue[0]["dynamic_urgency"] > queue[1]["dynamic_urgency"]
+
+
+def test_ticket_service_similarity_default_excludes_low_confidence_matches():
+    target = Ticket(
+        id=1, title="Target", description="...", category="Hardware",
+        priority=2, sla_hours=24, status="Open",
+        embedding=[1.0, 0.0],
+    )
+    past = Ticket(
+        id=2, title="Past", description="...", category="Hardware",
+        priority=2, sla_hours=24, status="Closed",
+        embedding=[0.39, 0.9219544457292888],
+    )
+    service = TicketService(
+        repo=FakeTicketRepository([target], closed=[past]),
+        nlp_service=NLPService.__new__(NLPService),
+    )
+
+    assert service.find_similar_resolved(target.id) == []
 
 
 # ---------------------------------------------------------------------------

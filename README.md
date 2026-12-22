@@ -52,7 +52,7 @@ The project contains two complementary intelligent mechanisms.
 
 ### Semantic NLP Search
 
-The system uses the pretrained `paraphrase-multilingual-MiniLM-L12-v2` model from `sentence-transformers` instead of inefficient substring matching.
+The system uses the pretrained `all-MiniLM-L6-v2` model from `sentence-transformers` instead of inefficient substring matching.
 
 Ticket text is converted into a 384-dimensional embedding. When a new ticket is opened, the system calculates cosine similarity between the current problem and successfully resolved tickets in the same category, returning the three most similar solutions.
 
@@ -69,6 +69,7 @@ smartdesk-api/
 ├── app/
 │   ├── api/
 │   │   └── routes.py                 # FastAPI controllers and HTTP request mapping
+│   ├── demo_seed.py                  # End-to-end demo data and queue/similarity output
 │   ├── database/
 │   │   ├── database.py               # SQLite engine and session initialization
 │   │   └── models.py                 # Declarative database models
@@ -100,7 +101,7 @@ smartdesk-api/
 ### 1. Clone the Repository
 
 ```bash
-git clone https://github.com/your-username/smartdesk-api.git
+git clone https://github.com/Clarity-ops/smartdesk-api.git
 cd smartdesk-api
 ```
 
@@ -136,7 +137,15 @@ uv run uvicorn app.main:app --reload
 
 The service will be available at <http://127.0.0.1:8000>.
 
+Health endpoint: <http://127.0.0.1:8000/health>
+
 Interactive OpenAPI documentation (Swagger UI): <http://127.0.0.1:8000/docs>
+
+Run the API demo:
+
+```bash
+python -m app.demo_seed
+```
 
 ## Running Tests
 

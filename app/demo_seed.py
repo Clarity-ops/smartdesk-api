@@ -32,7 +32,7 @@ def main():
     created_ticket_ids = []
 
     # 1. Health check
-    health = send_request("/")
+    health = send_request("/health")
     print(f"[1] Server status: {health.get('status', 'unknown')}\n")
 
     # 2. Створюємо та закриваємо прецеденти (База знань)
@@ -122,7 +122,7 @@ def main():
     if target_hardware_ticket_id:
         print(f"[5] Querying AI recommendations for Ticket #{target_hardware_ticket_id}:")
         print("    Original problem: 'Broken computer screen on desk 402'")
-        similar = send_request(f"/tickets/{target_hardware_ticket_id}/similar?threshold=0.35")
+        similar = send_request(f"/tickets/{target_hardware_ticket_id}/similar?threshold=0.4")
 
         if similar:
             for s in similar:

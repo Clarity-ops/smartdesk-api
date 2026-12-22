@@ -53,7 +53,7 @@ class TicketService:
         # Сортування від найбільшої терміновості до найменшої
         return sorted(result, key=lambda x: x["dynamic_urgency"], reverse=True)
 
-    def find_similar_resolved(self, ticket_id: int, threshold: float = 0.3) -> List[Dict[str, Any]]:
+    def find_similar_resolved(self, ticket_id: int, threshold: float = 0.4) -> List[Dict[str, Any]]:
         """Знаходить топ-3 найбільш схожих закритих тікетів у тій самій категорії."""
         # Для спрощення припустимо, що ми можемо витягти відкритий тікет із загального списку
         open_tickets = [t for t in self.repo.get_all_open() if t.id == ticket_id]
